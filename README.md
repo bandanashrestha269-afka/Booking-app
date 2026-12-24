@@ -6,6 +6,7 @@ A simple appointment booking web app built with Python, Flask and SQLite.
 - Book a time with your name
 - Prevents two bookings for the same time
 - Shows all bookings in time order
+-  Cancel a booking
 
 ## How to run
 ```
@@ -15,5 +16,4 @@ python app.py
 Then open http://127.0.0.1:5000
 
 ## Next steps
-- Cancel a booking
 - Admin login
