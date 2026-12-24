@@ -1,5 +1,5 @@
 import sqlite3
-from flask import Flask, request, render_template_string
+from flask import Flask, request, render_template_string, redirect
 
 app = Flask(__name__)
 
@@ -11,7 +11,11 @@ PAGE = """
   <input name="slot" type="datetime-local" required>
   <button>Book</button>
 </form>
-<ul>{% for name, slot in bookings %}<li>{{ slot }} - {{ name }}</li>{% endfor %}</ul>
+<ul>{% for id, name, slot in bookings %}
+  <li>{{ slot }} - {{ name }}
+    <form method="post" action="/cancel/{{ id }}"><button>Cancel</button></form>
+  </li>
+{% endfor %}</ul>
 """
 
 @app.route("/", methods=["GET", "POST"])
@@ -28,9 +32,17 @@ def home():
             message = "Booked!"
         except sqlite3.IntegrityError:
             message = "That time is already taken."
-    bookings = db.execute("SELECT name, slot FROM booking ORDER BY slot").fetchall()
+    bookings = db.execute("SELECT rowid, name, slot FROM booking ORDER BY slot").fetchall()
     db.close()
     return render_template_string(PAGE, message=message, bookings=bookings)
+
+@app.route("/cancel/<int:booking_id>", methods=["POST"])
+def cancel(booking_id):
+    db = sqlite3.connect("booking.db")
+    with db:
+        db.execute("DELETE FROM booking WHERE rowid = ?", (booking_id,))
+    db.close()
+    return redirect("/")
 
 if __name__ == "__main__":
     app.run(debug=True)
