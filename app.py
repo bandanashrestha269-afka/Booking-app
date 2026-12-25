@@ -11,14 +11,14 @@ app.config["SESSION_COOKIE_SAMESITE"] = "Lax"  # other sites cannot use your log
 # The password is NOT written in the code, because the code is public on GitHub
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD")
 
-SERVICES = ["Haircut", "Facial", "Doctor checkup"]
+SERVICES = ["General checkup", "Dental", "Eye checkup", "Child care"]
 TIMES = ["10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"]
 NEPAL = timezone(timedelta(hours=5, minutes=45))  # the server clock is not Nepal time
 
 PAGE = """
 <!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Booking App</title>
+<title>Himal Demo Clinic</title>
 <style>
   body { font-family: system-ui, sans-serif; background: #eef2ff; color: #1e1b4b; margin: 0; padding: 24px; }
   main { max-width: 440px; margin: auto; background: white; padding: 28px; border-radius: 16px; box-shadow: 0 8px 30px #0002; }
@@ -34,7 +34,7 @@ PAGE = """
   li button { background: #dc2626; padding: 6px 10px; }
   select { font: inherit; width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; }
   .times { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
- .times input { position: absolute; opacity: 0; width: 1px; }
+  .times input { position: absolute; opacity: 0; width: 1px; }
   .times span { display: block; text-align: center; padding: 8px 0; border: 1px solid #4f46e5; border-radius: 8px; cursor: pointer; }
   .times input:checked + span { background: #4f46e5; color: white; }
   .times input:focus-visible + span { outline: 3px solid #f59e0b; }
@@ -42,7 +42,9 @@ PAGE = """
   .msg { font-weight: bold; color: #047857; }
 </style>
 <main>
-<h1>Book an appointment</h1>
+<h1>🏥 Himal Demo Clinic</h1>
+<p>Book an appointment. Open 10:00 to 18:00.</p>
+<p><small>This is a demo project, not a real clinic. Please do not enter real details.</small></p>
 <p class="msg" role="status">{{ message }}</p>
 <form method="get">
   <label>1. Choose a date
