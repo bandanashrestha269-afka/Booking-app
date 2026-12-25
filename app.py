@@ -18,7 +18,7 @@ NEPAL = timezone(timedelta(hours=5, minutes=45))  # the server clock is not Nepa
 PAGE = """
 <!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Himal Demo Clinic</title>
+<title>Bandana Clinic</title>
 <style>
   body { font-family: system-ui, sans-serif; background: #eef2ff; color: #1e1b4b; margin: 0; padding: 24px; }
   main { max-width: 440px; margin: auto; background: white; padding: 28px; border-radius: 16px; box-shadow: 0 8px 30px #0002; }
@@ -42,7 +42,7 @@ PAGE = """
   .msg { font-weight: bold; color: #047857; }
 </style>
 <main>
-<h1>🏥 Himal Demo Clinic</h1>
+<h1>🏥 Bandana Clinic</h1>
 <p>Book an appointment. Open 10:00 to 18:00.</p>
 <p><small>This is a demo project, not a real clinic. Please do not enter real details.</small></p>
 <p class="msg" role="status">{{ message }}</p>
