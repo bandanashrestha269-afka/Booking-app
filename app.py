@@ -34,7 +34,7 @@ PAGE = """
   li button { background: #dc2626; padding: 6px 10px; }
   select { font: inherit; width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; }
   .times { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
-  .times input { position: absolute; opacity: 0; }
+ .times input { position: absolute; opacity: 0; width: 1px; }
   .times span { display: block; text-align: center; padding: 8px 0; border: 1px solid #4f46e5; border-radius: 8px; cursor: pointer; }
   .times input:checked + span { background: #4f46e5; color: white; }
   .times input:focus-visible + span { outline: 3px solid #f59e0b; }
