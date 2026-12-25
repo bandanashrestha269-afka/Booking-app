@@ -1,6 +1,7 @@
 import os
 import secrets
 import sqlite3
+from datetime import date, datetime, timedelta, timezone
 from flask import Flask, request, render_template_string, redirect, session, abort
 
 app = Flask(__name__)
@@ -9,6 +10,10 @@ app.config["SESSION_COOKIE_SAMESITE"] = "Lax"  # other sites cannot use your log
 
 # The password is NOT written in the code, because the code is public on GitHub
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD")
+
+SERVICES = ["Haircut", "Facial", "Doctor checkup"]
+TIMES = ["10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"]
+NEPAL = timezone(timedelta(hours=5, minutes=45))  # the server clock is not Nepal time
 
 PAGE = """
 <!doctype html>
@@ -27,21 +32,39 @@ PAGE = """
   li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid #e0e7ff; }
   li form { margin: 0; }
   li button { background: #dc2626; padding: 6px 10px; }
+  select { font: inherit; width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; }
+  .times { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+  .times input { position: absolute; opacity: 0; }
+  .times span { display: block; text-align: center; padding: 8px 0; border: 1px solid #4f46e5; border-radius: 8px; cursor: pointer; }
+  .times input:checked + span { background: #4f46e5; color: white; }
+  .times input:focus-visible + span { outline: 3px solid #f59e0b; }
+  .times input:disabled + span { border-color: #ddd; color: #aaa; text-decoration: line-through; cursor: not-allowed; }
   .msg { font-weight: bold; color: #047857; }
 </style>
 <main>
 <h1>Book an appointment</h1>
 <p class="msg" role="status">{{ message }}</p>
+<form method="get">
+  <label>1. Choose a date
+    <input name="date" type="date" value="{{ day }}" min="{{ today }}" onchange="this.form.submit()" required></label>
+</form>
 <form method="post">
-  <input name="name" placeholder="Your name" required>
-  <input name="slot" type="datetime-local" required>
+  <input type="hidden" name="date" value="{{ day }}">
+  <p>2. Choose a time</p>
+  <div class="times">{% for t in times %}
+    <label><input type="radio" name="time" value="{{ t }}" required {% if t not in free %}disabled{% endif %}><span>{{ t }}</span></label>
+  {% endfor %}</div>
+  <p>3. Your details</p>
+  <select name="service" aria-label="Service">{% for x in services %}<option>{{ x }}</option>{% endfor %}</select>
+  <input name="name" placeholder="Your name" maxlength="50" required>
+  <input name="phone" type="tel" placeholder="Phone (10 digits)" pattern="[0-9]{10}" required>
   <button>Book</button>
 </form>
 
 {% if session.admin %}
   <h2>All bookings</h2>
-  <ul>{% for id, name, slot in bookings %}
-    <li><span>{{ slot.replace("T", " at ") }} - {{ name }}</span>
+  <ul>{% for id, name, slot, service, phone in bookings %}
+    <li><span>{{ slot }} - {{ name }}<br><small>{{ service }}, {{ phone }}</small></span>
       <form method="post" action="/cancel/{{ id }}"><button>Cancel</button></form>
     </li>
   {% endfor %}</ul>
@@ -58,31 +81,56 @@ PAGE = """
 
 def get_db():
     db = sqlite3.connect("booking.db")
-    db.execute("CREATE TABLE IF NOT EXISTS booking (name TEXT, slot TEXT UNIQUE)")
+    db.execute("CREATE TABLE IF NOT EXISTS appointment "
+               "(name TEXT, slot TEXT UNIQUE, service TEXT, phone TEXT)")
     return db
 
-def show(message=""):
+def now():
+    return datetime.now(NEPAL).strftime("%Y-%m-%d %H:%M")
+
+def show(message="", day=""):
+    today = now()[:10]
+    try:
+        day = date.fromisoformat(day).isoformat()
+    except ValueError:
+        day = today
+    db = get_db()
+    taken = {row[0] for row in db.execute("SELECT slot FROM appointment")}
+    free = [t for t in TIMES if f"{day} {t}" > now() and f"{day} {t}" not in taken]
     bookings = []
-    if session.get("admin"):  # only the admin gets the names
-        db = get_db()
-        bookings = db.execute("SELECT rowid, name, slot FROM booking ORDER BY slot").fetchall()
-        db.close()
-    return render_template_string(PAGE, message=message, bookings=bookings)
+    if session.get("admin"):  # only the admin gets names and phone numbers
+        bookings = db.execute("SELECT rowid, name, slot, service, phone "
+                              "FROM appointment ORDER BY slot").fetchall()
+    db.close()
+    return render_template_string(PAGE, message=message, day=day, today=today, free=free,
+                                  times=TIMES, services=SERVICES, bookings=bookings)
 
 @app.route("/", methods=["GET", "POST"])
 def home():
     if request.method == "GET":
-        return show()
+        return show(day=request.args.get("date", ""))
+    f = request.form
+    try:
+        day = date.fromisoformat(f["date"]).isoformat()
+    except ValueError:
+        return show("Please choose a valid date.")
+    slot = f"{day} {f.get('time', '')}"
+    # check again on the server, because the browser can be tricked
+    if f.get("time") not in TIMES or slot <= now():
+        return show("Please choose a future time.", day)
+    phone = f["phone"]
+    if f["service"] not in SERVICES or len(phone) != 10 or not phone.isdigit():
+        return show("Please check your service and phone number.", day)
     db = get_db()
     try:
         with db:
-            db.execute("INSERT INTO booking VALUES (?, ?)",
-                       (request.form["name"], request.form["slot"]))
+            db.execute("INSERT INTO appointment VALUES (?, ?, ?, ?)",
+                       (f["name"], slot, f["service"], phone))
         message = "Booked!"
     except sqlite3.IntegrityError:
         message = "That time is already taken."
     db.close()
-    return show(message)
+    return show(message, day)
 
 @app.route("/login", methods=["POST"])
 def login():
@@ -103,7 +151,7 @@ def cancel(booking_id):
         abort(403)  # not allowed
     db = get_db()
     with db:
-        db.execute("DELETE FROM booking WHERE rowid = ?", (booking_id,))
+        db.execute("DELETE FROM appointment WHERE rowid = ?", (booking_id,))
     db.close()
     return redirect("/")
 
