@@ -1,4 +1,5 @@
 # Booking App
+**Live demo:** https://booking-app-k6jx.onrender.com (first load may take about a minute)
 
 A simple appointment booking web app built with Python, Flask and SQLite.
 
