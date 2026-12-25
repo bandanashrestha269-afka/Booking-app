@@ -10,6 +10,10 @@ A simple appointment booking web app built with Python, Flask and SQLite.
 -  Cancel a booking
 -  - Cancel a booking (admin only)
 - Admin login with password
+- - Choose a date and a free time slot
+- Choose a service and add a phone number
+- Past times cannot be booked
+- Mobile-friendly design
 
 ## How to run
 ```
