@@ -5,15 +5,18 @@ A simple appointment booking web app built with Python, Flask and SQLite.
 ## Features
 - Book a time with your name
 - Prevents two bookings for the same time
-- Shows all bookings in time order
+- Admin can see all bookings in time order
 -  Cancel a booking
+-  - Cancel a booking (admin only)
+- Admin login with password
 
 ## How to run
 ```
 pip install flask
+$env:ADMIN_PASSWORD="choose-a-password"
 python app.py
 ```
 Then open http://127.0.0.1:5000
 
 ## Next steps
-- Admin login
+- Deploy online
