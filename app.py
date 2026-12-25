@@ -11,8 +11,27 @@ app.config["SESSION_COOKIE_SAMESITE"] = "Lax"  # other sites cannot use your log
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD")
 
 PAGE = """
+<!doctype html>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Booking App</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #eef2ff; color: #1e1b4b; margin: 0; padding: 24px; }
+  main { max-width: 440px; margin: auto; background: white; padding: 28px; border-radius: 16px; box-shadow: 0 8px 30px #0002; }
+  h1 { margin-top: 0; font-size: 1.6rem; }
+  h2 { font-size: 1.15rem; margin-top: 28px; }
+  input, button { font: inherit; padding: 10px 12px; border-radius: 8px; }
+  input { width: 100%; box-sizing: border-box; margin-bottom: 10px; border: 1px solid #c7d2fe; }
+  button { background: #4f46e5; color: white; border: 0; cursor: pointer; }
+  button:hover { background: #3730a3; }
+  ul { list-style: none; padding: 0; }
+  li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid #e0e7ff; }
+  li form { margin: 0; }
+  li button { background: #dc2626; padding: 6px 10px; }
+  .msg { font-weight: bold; color: #047857; }
+</style>
+<main>
 <h1>Book an appointment</h1>
-<p>{{ message }}</p>
+<p class="msg" role="status">{{ message }}</p>
 <form method="post">
   <input name="name" placeholder="Your name" required>
   <input name="slot" type="datetime-local" required>
@@ -22,7 +41,7 @@ PAGE = """
 {% if session.admin %}
   <h2>All bookings</h2>
   <ul>{% for id, name, slot in bookings %}
-    <li>{{ slot }} - {{ name }}
+    <li><span>{{ slot.replace("T", " at ") }} - {{ name }}</span>
       <form method="post" action="/cancel/{{ id }}"><button>Cancel</button></form>
     </li>
   {% endfor %}</ul>
@@ -34,6 +53,7 @@ PAGE = """
     <button>Log in</button>
   </form>
 {% endif %}
+</main>
 """
 
 def get_db():
